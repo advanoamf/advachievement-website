@@ -11,13 +11,13 @@ window.SITE = {
   // Traffic sources: visitors arriving with ?src=<key> get this note added to their WhatsApp message.
   sources: { ig: "אינסטגרם", fb: "פייסבוק" },
 
-  // Price per pin by quantity (from the original price list). "to: null" = and above.
+  // Price per pin by quantity (2027 price list). "to: null" = and above.
   prices: [
-    { from: 20,  to: 29,   price: 25 },
-    { from: 30,  to: 39,   price: 19 },
-    { from: 40,  to: 49,   price: 15 },
-    { from: 50,  to: 69,   price: 12 },
-    { from: 70,  to: 100,  price: 11 },
+    { from: 20,  to: 29,   price: 35 },
+    { from: 30,  to: 39,   price: 26 },
+    { from: 40,  to: 49,   price: 20 },
+    { from: 50,  to: 69,   price: 15 },
+    { from: 70,  to: 100,  price: 13 },
     { from: 101, to: 200,  price: 9 },
     { from: 201, to: null, price: 8 }
   ],
