@@ -16,10 +16,10 @@ window.SITE = {
     { from: 20,  to: 29,   price: 35 },
     { from: 30,  to: 39,   price: 26 },
     { from: 40,  to: 49,   price: 20 },
-    { from: 50,  to: 69,   price: 15 },
-    { from: 70,  to: 100,  price: 13 },
-    { from: 101, to: 200,  price: 9 },
-    { from: 201, to: null, price: 8 }
+    { from: 50,  to: 69,   price: 17 },
+    { from: 70,  to: 99,   price: 13 },
+    { from: 100, to: 199,  price: 10 },
+    { from: 200, to: null, price: 8, label: "200+" }
   ],
 
   // Ready-made pins from stock (~500 units already produced), sold at a flat clearance price. min = minimum order quantity.
