@@ -2,13 +2,28 @@
 (function () {
   const S = window.SITE;
 
-  // Price per pin in USD, shipping quoted separately. "label" overrides the quantity shown in the table.
-  S.prices = [
-    { from: 20,  to: 49,   price: 7 },
-    { from: 50,  to: 99,   price: 5 },
-    { from: 100, to: 199,  price: 4 },
-    { from: 200, to: null, price: 3, label: "200+" }
-  ];
+  // Delivered-duty-paid (DDP) price per pin by region: includes one design (mold), air delivery to one address and all import taxes & duties.
+  // Rendered by quote-en.js. "to: null" = and above.
+  S.regions = {
+    eu: { label: "Europe", currency: "€", code: "EUR", locale: "en-IE", rows: [
+      { from: 20,  to: 29,   price: 11.50 },
+      { from: 30,  to: 39,   price: 8.00 },
+      { from: 40,  to: 49,   price: 6.25 },
+      { from: 50,  to: 69,   price: 5.25 },
+      { from: 70,  to: 99,   price: 3.80 },
+      { from: 100, to: 199,  price: 2.70 },
+      { from: 200, to: null, price: 1.65 }
+    ] },
+    us: { label: "United States", currency: "$", code: "USD", locale: "en-US", rows: [
+      { from: 20,  to: 29,   price: 12.45 },
+      { from: 30,  to: 39,   price: 8.65 },
+      { from: 40,  to: 49,   price: 6.75 },
+      { from: 50,  to: 69,   price: 5.70 },
+      { from: 70,  to: 99,   price: 4.10 },
+      { from: 100, to: 199,  price: 2.95 },
+      { from: 200, to: null, price: 1.80 }
+    ] }
+  };
 
   // No stock pins on the English site.
   S.products = [];
