@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account | Noam Lapels</title>
+<meta name="description" content="Request a quote for custom enamel pins and track your order.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+<header class="site-header" id="top">
+  <div class="container nav-wrap">
+    <a href="/en/" class="brand"><img src="/assets/img/favicon.png" alt="" width="34" height="34"><span>Noam Lapels</span></a>
+    <nav class="nav nav-plain">
+      <a href="/en/#pricing">Pricing</a>
+      <a href="/en/#faq">FAQ</a>
+      <span class="who" hidden></span>
+      <button class="btn btn-sm btn-ghost signout" type="button" hidden>Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container narrow account">
+  <!-- Signed out -->
+  <section data-view="signin" hidden></section>
+
+  <!-- List of the customer's quotes -->
+  <section data-view="home" hidden>
+    <div class="page-hero left">
+      <p class="eyebrow">Your account</p>
+      <h1>Your quotes and orders</h1>
+    </div>
+    <p><a class="btn" href="#new">Request a new quote</a></p>
+    <div class="quote-list" data-list></div>
+  </section>
+
+  <!-- New quote request -->
+  <section data-view="new" hidden>
+    <p><a href="#" class="back">← Back to your quotes</a></p>
+    <div class="page-hero left">
+      <p class="eyebrow">Free quote · no commitment</p>
+      <h1>Request your official quote</h1>
+      <p class="sub">We'll email your quote and a design mockup within about 1 business day (Sun–Thu). No payment now.</p>
+    </div>
+
+    <form id="quote-form" class="quote-form card" novalidate>
+      <fieldset>
+        <legend>Your pin</legend>
+        <div class="grid2">
+          <label>Quantity <span class="req">*</span>
+            <input id="f-qty" name="quantity" type="number" min="20" step="1" value="50" inputmode="numeric" required>
+          </label>
+          <label>Size
+            <select name="size">
+              <option>Up to 1.25 in (standard)</option>
+              <option>Larger (quoted on request)</option>
+            </select>
+          </label>
+          <label>Enamel
+            <select name="enamel">
+              <option>Soft enamel (standard)</option>
+              <option>Hard enamel (quoted on request)</option>
+            </select>
+          </label>
+          <label>Metal finish
+            <select name="finish">
+              <option>Gold</option>
+              <option>Silver</option>
+              <option>Black nickel</option>
+              <option>Not sure, please advise</option>
+            </select>
+          </label>
+          <label>Back
+            <select name="back">
+              <option>Butterfly clutch (standard)</option>
+              <option>Other (quoted on request)</option>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Design</legend>
+        <div class="choice">
+          <label><input type="radio" name="design" value="upload" checked> I have artwork to upload</label>
+          <label><input type="radio" name="design" value="design"> Design it for me, free</label>
+        </div>
+        <div id="upload-box">
+          <label>Artwork file <span class="req">*</span>
+            <input id="f-artwork" name="artwork" type="file" accept=".ai,.pdf,.svg,.eps,.png,.jpg,.jpeg">
+          </label>
+          <p class="hint">AI, PDF, SVG, EPS, PNG or JPG, up to 10 MB. A sketch or photo is fine too.</p>
+        </div>
+        <label><span id="describe-label">Describe your pin</span>
+          <textarea id="f-describe" name="description" rows="3" maxlength="4000"></textarea>
+        </label>
+      </fieldset>
+
+      <fieldset>
+        <legend>Delivery address</legend>
+        <div class="grid2">
+          <label class="full">Street address <span class="req">*</span>
+            <input name="address" autocomplete="address-line1" required>
+          </label>
+          <label class="full">Apartment, suite, etc.
+            <input name="address2" autocomplete="address-line2">
+          </label>
+          <label>City <span class="req">*</span>
+            <input name="city" autocomplete="address-level2" required>
+          </label>
+          <label>State / region
+            <input name="state" autocomplete="address-level1">
+          </label>
+          <label>ZIP / postal code <span class="req">*</span>
+            <input name="postal_code" autocomplete="postal-code" required>
+          </label>
+          <label>Country <span class="req">*</span>
+            <select id="f-country" name="country" autocomplete="country-name" required>
+              <option value="">Choose…</option>
+              <optgroup label="United States" data-region="us">
+                <option>United States</option>
+              </optgroup>
+              <optgroup label="Europe" data-region="eu">
+                <option>Austria</option><option>Belgium</option><option>Bulgaria</option><option>Croatia</option>
+                <option>Cyprus</option><option>Czechia</option><option>Denmark</option><option>Estonia</option>
+                <option>Finland</option><option>France</option><option>Germany</option><option>Greece</option>
+                <option>Hungary</option><option>Ireland</option><option>Italy</option><option>Latvia</option>
+                <option>Lithuania</option><option>Luxembourg</option><option>Malta</option><option>Netherlands</option>
+                <option>Poland</option><option>Portugal</option><option>Romania</option><option>Slovakia</option>
+                <option>Slovenia</option><option>Spain</option><option>Sweden</option><option>United Kingdom</option>
+              </optgroup>
+              <optgroup label="Elsewhere" data-region="other">
+                <option>Other country (shipping quoted separately)</option>
+              </optgroup>
+            </select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>About you</legend>
+        <div class="grid2">
+          <label>Full name <span class="req">*</span>
+            <input name="name" autocomplete="name" required maxlength="200">
+          </label>
+          <label>Email
+            <input name="email" type="email" readonly class="readonly">
+          </label>
+          <label>Group or organization
+            <input name="organization" autocomplete="organization">
+          </label>
+          <label>Phone / WhatsApp
+            <input name="phone" type="tel" autocomplete="tel">
+          </label>
+          <label>Needed by
+            <input id="f-due" name="needed_by" type="date">
+          </label>
+        </div>
+        <label>Notes
+          <textarea name="notes" rows="3" maxlength="4000"></textarea>
+        </label>
+      </fieldset>
+
+      <div class="quote-foot">
+        <div class="est-box">
+          <span class="est-tag">Estimate only</span>
+          <output id="quote-summary" aria-live="polite"></output>
+          <p>Your official quote arrives within about 1 business day (Sun–Thu, Israel time). No payment and no commitment at this stage.</p>
+        </div>
+        <label class="consent"><input type="checkbox" name="privacy_consent" required> I agree to the <a href="/en/privacy/" target="_blank">privacy policy</a>, and to be contacted about this quote.</label>
+        <button class="btn btn-block" type="submit">Send my quote request</button>
+        <p class="form-msg" role="status"></p>
+      </div>
+    </form>
+  </section>
+
+  <!-- One quote -->
+  <section data-view="detail" hidden>
+    <p><a href="#" class="back">← Back to your quotes</a></p>
+    <div data-detail></div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container foot">
+    <span>© <span data-year>2026</span> Noam Lapels</span>
+    <nav><a href="/en/privacy/">Privacy</a><a href="/en/">Home</a></nav>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/data.js"></script>
+<script src="/assets/js/data-en.js"></script>
+<script src="/assets/js/sb.js"></script>
+<script src="/assets/js/account.js"></script>
+</body>
+</html>

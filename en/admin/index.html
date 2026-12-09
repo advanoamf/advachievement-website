@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quote admin | Noam Lapels</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="/assets/img/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="container nav-wrap">
+    <a href="/en/admin/" class="brand"><img src="/assets/img/favicon.png" alt="" width="34" height="34"><span>Quote admin</span></a>
+    <nav class="nav nav-plain">
+      <a href="/en/" target="_blank">Site</a>
+      <span class="who" hidden></span>
+      <button class="btn btn-sm btn-ghost signout" type="button" hidden>Sign out</button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container admin">
+  <section data-view="signin" hidden></section>
+  <section data-view="denied" hidden><div class="auth card"><h1>No access</h1><p class="sub">This account isn't an admin.</p></div></section>
+
+  <section data-view="list" hidden>
+    <div class="page-hero left"><h1>Quote requests</h1></div>
+    <div class="filters left" role="group" aria-label="Filter by status" data-filters></div>
+    <div class="admin-table-wrap card">
+      <table class="admin-table">
+        <thead><tr><th>Ref</th><th>Received</th><th>Customer</th><th>Pins</th><th>To</th><th>Estimate</th><th>Quote</th><th>Status</th></tr></thead>
+        <tbody data-rows></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section data-view="detail" hidden>
+    <p><a href="#" class="back">← All requests</a></p>
+    <div data-detail></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js"></script>
+<script src="/assets/js/data.js"></script>
+<script src="/assets/js/data-en.js"></script>
+<script src="/assets/js/sb.js"></script>
+<script src="/assets/js/admin.js"></script>
+</body>
+</html>
