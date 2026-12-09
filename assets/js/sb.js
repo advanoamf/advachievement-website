@@ -3,7 +3,7 @@
   // Supabase project per environment. The publishable (anon) key is meant to be public; the data is protected by row-level security.
   const ENV = {
     local: { url: "http://127.0.0.1:54321", key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0" },
-    prod: { url: "PROD_SUPABASE_URL", key: "PROD_ANON_KEY" }
+    prod: { url: "https://obtrxwpjyoycctkgpkei.supabase.co", key: "sb_publishable_IquucTwO0G8TnCzIo06HNQ_ekpSmkkZ" }
   };
   const isLocal = ["localhost", "127.0.0.1"].includes(location.hostname);
   const cfg = isLocal ? ENV.local : ENV.prod;
