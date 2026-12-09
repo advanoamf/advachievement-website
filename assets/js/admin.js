@@ -38,14 +38,14 @@
     const rows = $("[data-rows]");
     rows.innerHTML = `<tr><td colspan="8" class="muted">Loading…</td></tr>`;
     const { data, error } = await client.from("quotes")
-      .select("id, ref, created_at, name, organization, quantity, country, currency, estimate_total, quote_total, status, needed_by")
+      .select("id, ref, created_at, name, organization, quantity, country, currency, estimate_total, quote_total, status")
       .in("status", f[2]).order("created_at", { ascending: false }).limit(500);
     if (error) { rows.innerHTML = `<tr><td colspan="8">${esc(error.message)}</td></tr>`; return; }
     rows.innerHTML = data.length ? data.map((q) => `
       <tr data-id="${q.id}" tabindex="0">
         <td><b>#${esc(q.ref)}</b></td><td>${day(q.created_at)}</td>
         <td>${esc(q.name)}${q.organization ? `<small>${esc(q.organization)}</small>` : ""}</td>
-        <td>${esc(q.quantity)}</td><td>${esc(q.country)}${q.needed_by ? `<small>by ${day(q.needed_by)}</small>` : ""}</td>
+        <td>${esc(q.quantity)}</td><td>${esc(q.country)}</td>
         <td>${money(q, q.estimate_total)}</td><td>${money(q, q.quote_total)}</td><td>${chip(q.status)}</td>
       </tr>`).join("") : `<tr><td colspan="8" class="muted">Nothing here.</td></tr>`;
     $$("tr[data-id]", rows).forEach((tr) => {
@@ -96,7 +96,6 @@
               ${q.description ? `<dt>Description</dt><dd class="pre">${esc(q.description)}</dd>` : ""}
               <dt>Estimate</dt><dd>${money(q, q.estimate_total)} (${money(q, q.estimate_unit)} per pin)</dd>
               <dt>Address</dt><dd>${esc(q.address)}${q.address2 ? `, ${esc(q.address2)}` : ""}<br>${esc(q.city)}${q.state ? `, ${esc(q.state)}` : ""} ${esc(q.postal_code)}<br><b>${esc(q.country)}</b></dd>
-              ${q.needed_by ? `<dt>Needed by</dt><dd><b>${day(q.needed_by)}</b></dd>` : ""}
               ${q.notes ? `<dt>Notes</dt><dd class="pre">${esc(q.notes)}</dd>` : ""}
             </dl>
           </div>

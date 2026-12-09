@@ -50,7 +50,7 @@ export function buildEmails({ event, quote: q }, env) {
       p(`<b>${esc(q.name)}</b>${q.organization ? ` (${esc(q.organization)})` : ""}, ${esc(q.email)}${q.phone ? `, ${esc(q.phone)}` : ""}`) +
       p(`${esc(q.quantity)} pins · ${esc(q.size)} · ${esc(q.enamel)} · ${esc(q.finish)} · ${esc(q.back)}`) +
       p(`Design: ${q.design_mode === "upload" ? "artwork uploaded" : "design it for me"}. Estimate: ${money(q, q.estimate_total)}.`) +
-      p(`Deliver to ${esc(q.city)}, ${esc(q.postal_code)}, ${esc(q.country)}${q.needed_by ? `, needed by ${date(q.needed_by)}` : ""}.`) +
+      p(`Deliver to ${esc(q.city)}, ${esc(q.postal_code)}, ${esc(q.country)}.`) +
       said(q.description) + said(q.notes)));
   } else if (s === "quoted") {
     out.push(toCustomer(`Your quote ${ref} is ready`, "Your quote and design are ready",
@@ -73,7 +73,7 @@ export function buildEmails({ event, quote: q }, env) {
   } else if (s === "paid") {
     out.push(toCustomer(`Payment received for ${ref}`, "Payment received, thank you!", quoteBox(q) + said(event.message) + p("Your pins are going into production. We'll update you at each step."), { url: account, label: "Track your order" }));
   } else if (s === "in_production") {
-    out.push(toCustomer(`Your pins are in production ${ref}`, "Your pins are being made", said(event.message) + p("Production takes about a month. We'll email you when they ship."), { url: account, label: "Track your order" }));
+    out.push(toCustomer(`Your pins are in production ${ref}`, "Your pins are being made", said(event.message) + p("Production and delivery take about a month from payment. We'll email you when they ship."), { url: account, label: "Track your order" }));
   } else if (s === "shipped") {
     out.push(toCustomer(`Your pins have shipped ${ref}`, "Your pins are on their way!",
       p(`Carrier: <b>${esc(q.carrier || "")}</b>${q.tracking_number ? `, tracking number <b>${esc(q.tracking_number)}</b>` : ""}.`) +

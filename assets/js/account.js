@@ -77,7 +77,6 @@
     const f = file.files[0];
     file.setCustomValidity(f && f.size > MAX_MB * 1024 * 1024 ? `Please choose a file under ${MAX_MB} MB.` : "");
   });
-  $("#f-due").min = new Date().toISOString().slice(0, 10);
 
   function showNew() {
     show("new");
@@ -111,7 +110,7 @@
         estimate_unit: est.unit ?? null, estimate_total: est.total ?? null,
         name: v("name"), email: user.email, organization: v("organization"), phone: v("phone"),
         address: v("address"), address2: v("address2"), city: v("city"), state: v("state"),
-        postal_code: v("postal_code"), country: v("country"), needed_by: v("needed_by"), notes: v("notes")
+        postal_code: v("postal_code"), country: v("country"), notes: v("notes")
       };
       const { data, error } = await client.from("quotes").insert(row).select("id").single();
       if (error) throw error;
@@ -212,7 +211,6 @@
           ${q.description ? `<dt>Description</dt><dd class="pre">${esc(q.description)}</dd>` : ""}
           <dt>Estimate</dt><dd>${money(q, q.estimate_total)}</dd>
           <dt>Deliver to</dt><dd>${esc(q.name)}${q.organization ? `, ${esc(q.organization)}` : ""}<br>${esc(q.address)}${q.address2 ? `, ${esc(q.address2)}` : ""}<br>${esc(q.city)}${q.state ? `, ${esc(q.state)}` : ""} ${esc(q.postal_code)}<br>${esc(q.country)}</dd>
-          ${q.needed_by ? `<dt>Needed by</dt><dd>${day(q.needed_by)}</dd>` : ""}
           ${q.notes ? `<dt>Notes</dt><dd class="pre">${esc(q.notes)}</dd>` : ""}
         </dl>
       </div>

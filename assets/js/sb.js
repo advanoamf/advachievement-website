@@ -18,7 +18,7 @@
     changes_requested: { label: "Changes requested", tone: "info", text: "We're working on the changes you asked for, and will send an updated quote." },
     approved: { label: "Approved, awaiting payment", tone: "action", text: "Thanks for approving! Production starts once payment is received." },
     paid: { label: "Paid", tone: "ok", text: "Payment received. Your pins are going into production." },
-    in_production: { label: "In production", tone: "ok", text: "Your pins are being made. Production takes about a month." },
+    in_production: { label: "In production", tone: "ok", text: "Your pins are being made. Production and delivery take about a month from payment." },
     shipped: { label: "Shipped", tone: "ok", text: "Your pins are on their way, with all import duties paid." },
     delivered: { label: "Delivered", tone: "done", text: "Your pins have arrived. Enjoy them!" },
     cancelled: { label: "Cancelled", tone: "muted", text: "This request was cancelled." },

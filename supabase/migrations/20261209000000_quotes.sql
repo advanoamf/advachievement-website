@@ -53,7 +53,6 @@ create table public.quotes (
   organization text, phone text,
   address text not null, address2 text, city text not null, state text,
   postal_code text not null, country text not null,
-  needed_by date,
   notes text check (char_length(notes) <= 4000),
 
   -- Official quote (admin only)
