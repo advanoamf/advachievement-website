@@ -8,7 +8,7 @@ import handler, { buildEmails } from "../netlify/functions/notify.mjs";
 
 const PORT = 8899;
 const OUT = process.env.OUT_DIR || "notify-out";
-process.env.NOTIFY_SECRET ||= "local-dev-secret";
+process.env.NOTIFY_SECRET ||= "local-dev-secret-not-for-production-0001";
 process.env.ADMIN_EMAIL ||= "admin@example.test";
 process.env.SITE_URL ||= "http://localhost:8765";
 fs.mkdirSync(OUT, { recursive: true });
