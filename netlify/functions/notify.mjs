@@ -59,11 +59,13 @@ export function buildEmails({ event, quote: q }, env) {
     out.push(toAdmin(`Changes requested on ${ref}`, `${q.name} asked for changes on ${ref}`, said(event.message)));
   } else if (s === "approved") {
     out.push(toCustomer(`You approved quote ${ref}`, "Thank you for approving!",
-      quoteBox(q) + p(q.payment_url ? "You can pay now with the button below. Production starts once payment is received."
+      quoteBox(q) + p(env.PAYPAL_CLIENT_ID ? "You can pay securely on your quote page, with PayPal or a debit or credit card. Production starts once payment is received."
+        : q.payment_url ? "You can pay now with the button below. Production starts once payment is received."
         : "We'll send your secure payment link shortly. Production starts once payment is received."),
-      q.payment_url ? { url: q.payment_url, label: "Pay now" } : { url: account, label: "View your order" }));
+      env.PAYPAL_CLIENT_ID ? { url: account, label: "Pay now" } : q.payment_url ? { url: q.payment_url, label: "Pay now" } : { url: account, label: "View your order" }));
     out.push(toAdmin(`Quote ${ref} approved: ${money(q, q.quote_total)}`, `${q.name} approved ${ref}`,
-      quoteBox(q) + p(q.payment_url ? "A payment link is on the quote." : "Add a payment link in the admin page.")));
+      quoteBox(q) + p(env.PAYPAL_CLIENT_ID ? "The customer can now pay online. You'll get an email when the payment arrives."
+        : q.payment_url ? "A payment link is on the quote." : "Add a payment link in the admin page.")));
   } else if (s === "expired") {
     out.push(toCustomer(`Your quote ${ref} has expired`, "Your quote has expired",
       p("Prices and shipping costs change, so quotes are valid for 30 days. Ask for an updated quote and we'll send a new one."), { url: account, label: "Ask for an updated quote" }));
@@ -71,7 +73,12 @@ export function buildEmails({ event, quote: q }, env) {
     if (event.actor === "customer") out.push(toAdmin(`Quote ${ref} cancelled by the customer`, `${q.name} cancelled ${ref}`, said(event.message)));
     else out.push(toCustomer(`Your quote ${ref} was cancelled`, "Your quote was cancelled", said(event.message), { url: account, label: "View details" }));
   } else if (s === "paid") {
-    out.push(toCustomer(`Payment received for ${ref}`, "Payment received, thank you!", quoteBox(q) + said(event.message) + p("Your pins are going into production. We'll update you at each step."), { url: account, label: "Track your order" }));
+    const byPayPal = event.actor === "system" && q.payment_method === "paypal";
+    out.push(toCustomer(`Payment received for ${ref}`, "Payment received, thank you!",
+      quoteBox(q) + (byPayPal ? p(`We received <b>${money(q, q.paid_amount ?? q.quote_total)}</b> by PayPal. PayPal also emails you a receipt.`) : said(event.message)) +
+      p("Your pins are going into production. We'll update you at each step."), { url: account, label: "Track your order" }));
+    if (byPayPal) out.push(toAdmin(`Paid: ${ref} ${money(q, q.paid_amount ?? q.quote_total)} by PayPal`, `${q.name} paid ${ref}`,
+      quoteBox(q) + p(`PayPal capture: ${esc(q.paypal_capture_id || "")}`) + p("Next: start production and set the status to In production.")));
   } else if (s === "in_production") {
     out.push(toCustomer(`Your pins are in production ${ref}`, "Your pins are being made", said(event.message) + p("Production and delivery take about a month from payment. We'll email you when they ship."), { url: account, label: "Track your order" }));
   } else if (s === "shipped") {

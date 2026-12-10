@@ -148,6 +148,7 @@
     const expiredSoon = q.status === "quoted" && q.quote_valid_until && new Date(q.quote_valid_until + "T23:59:59") < new Date();
 
     box.innerHTML = `
+      ${extra === "paid=1" ? `<div class="notice ok">Payment received, thank you! We've emailed you a confirmation, and your pins are going into production.</div>` : ""}
       ${extra === "sent=1" ? `<div class="notice ok">Your request was sent. We've emailed you a confirmation, and we'll send your quote within about 1 business day.</div>` : ""}
       <div class="detail-head">
         <div><p class="eyebrow">Quote #${esc(q.ref)}</p><h1>${esc(q.quantity)} pins to ${esc(q.city)}, ${esc(q.country)}</h1><p class="muted">Requested ${day(q.created_at)}</p></div>
@@ -190,10 +191,16 @@
       ${q.status === "approved" ? `
       <div class="card panel pay">
         <h2>Payment</h2>
-        ${q.payment_url ? `<p>Pay ${money(q, q.quote_total)} securely by PayPal (card payments accepted). Production starts once payment is received.</p>
-          <p><a class="btn" href="${esc(q.payment_url)}" target="_blank" rel="noopener">Pay ${money(q, q.quote_total)} now</a></p>`
-        : `<p>We're preparing your secure payment link and will email it to you shortly.</p>`}
+        <p>Pay <b>${money(q, q.quote_total)}</b> securely with PayPal or a debit or credit card. Production starts once payment is received.</p>
+        <div id="paypal-box" class="paypal-box"><p class="muted">Loading secure payment…</p></div>
+        <p class="form-msg pay-msg" role="status"></p>
         <p class="muted">For larger orders you can pay by bank transfer. Message us and we'll send the details.</p>
+      </div>` : ""}
+
+      ${q.paid_at ? `
+      <div class="card panel">
+        <h2>Payment received</h2>
+        <p>${money(q, q.paid_amount ?? q.quote_total)} ${q.payment_method === "paypal" ? "paid by PayPal" : "received"} on ${day(q.paid_at)}. Thank you!</p>
       </div>` : ""}
 
       ${q.tracking_number || q.tracking_url ? `
@@ -254,6 +261,88 @@
       run("request_changes", { p_id: q.id, p_message: fChanges.message.value }, $("button", fChanges));
     });
     window.scrollTo(0, 0);
+    if (q.status === "approved") setupPayPal(q);
+  }
+
+  // ---------- Embedded PayPal (stage 3) ----------
+  // The server function creates the PayPal order from the official quote total and confirms the capture.
+  async function payApi(body) {
+    const { data } = await client.auth.getSession();
+    try {
+      const r = await fetch("/.netlify/functions/paypal", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${data.session?.access_token || ""}` },
+        body: JSON.stringify(body)
+      });
+      return { httpOk: r.ok, ...(await r.json().catch(() => ({}))) };
+    } catch (e) { return { error: "Network problem. Please check your connection and try again." }; }
+  }
+  let ppConfig = null;
+  async function paypalConfig() {
+    if (ppConfig) return ppConfig;
+    try { const r = await fetch("/.netlify/functions/paypal"); ppConfig = r.ok ? await r.json() : { enabled: false }; }
+    catch (e) { ppConfig = { enabled: false }; }
+    return ppConfig;
+  }
+  let sdk = { key: "", promise: null };
+  function loadSdk(clientId, currency) {
+    const key = clientId + currency;
+    if (sdk.key === key) return sdk.promise;
+    document.querySelectorAll("script[data-pp-sdk]").forEach((s) => s.remove());
+    delete window.paypal;
+    sdk = { key, promise: new Promise((resolve, reject) => {
+      const s = document.createElement("script");
+      s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=${currency}&intent=capture&components=buttons&enable-funding=card&disable-funding=paylater,venmo`;
+      s.dataset.ppSdk = "1";
+      s.onload = () => resolve(window.paypal);
+      s.onerror = () => { sdk = { key: "", promise: null }; reject(new Error("PayPal could not load")); };
+      document.head.appendChild(s);
+    }) };
+    return sdk.promise;
+  }
+
+  async function setupPayPal(q) {
+    const box = $("#paypal-box"), msg = $(".pay-msg");
+    if (!box) return;
+    const gone = () => !document.body.contains(box);
+    const cfg = await paypalConfig();
+    if (gone()) return;
+    if (!cfg.enabled) {
+      box.innerHTML = q.payment_url
+        ? `<p><a class="btn" href="${esc(q.payment_url)}" target="_blank" rel="noopener">Pay ${money(q, q.quote_total)} now</a></p>`
+        : `<p>We're preparing your secure payment link and will email it to you shortly.</p>`;
+      return;
+    }
+    // A payment approved earlier but not confirmed (for example, the window was closed): finish it now
+    if (q.paypal_order_id) {
+      const r = await payApi({ action: "capture", quote_id: q.id, order_id: q.paypal_order_id });
+      if (r.status === "paid") { location.hash = `#q=${q.id}&paid=1`; return; }
+      if (gone()) return;
+    }
+    let paypal;
+    try { paypal = await loadSdk(cfg.clientId, q.currency); }
+    catch (e) { if (!gone()) box.innerHTML = `<p>PayPal could not load. Please refresh the page, or message us and we'll send a payment link.</p>`; return; }
+    if (gone()) return;
+    box.innerHTML = cfg.env === "sandbox" ? `<p class="notice">Test mode: no real money is charged.</p>` : "";
+    paypal.Buttons({
+      style: { layout: "vertical", shape: "pill", label: "pay", height: 45 },
+      createOrder: async () => {
+        flash(msg, "");
+        const r = await payApi({ action: "create", quote_id: q.id });
+        if (!r.id) { flash(msg, r.error || "We couldn't start the payment. Please try again."); throw new Error(r.error || "create failed"); }
+        return r.id;
+      },
+      onApprove: async (data, actions) => {
+        box.classList.add("busy"); flash(msg, "Confirming your payment…", true);
+        const r = await payApi({ action: "capture", quote_id: q.id, order_id: data.orderID });
+        box.classList.remove("busy");
+        if (r.status === "paid") { location.hash = `#q=${q.id}&paid=1`; return; }
+        if (r.status === "declined") { flash(msg, r.error); return actions.restart(); }
+        flash(msg, r.error || "Something went wrong while confirming. If you were charged, we'll see it and update your order.");
+      },
+      onCancel: () => flash(msg, "Payment cancelled. You can try again whenever you're ready."),
+      onError: () => { if (!msg.textContent) flash(msg, "PayPal had a problem. Please try again, or message us."); }
+    }).render(box).catch(() => { if (!gone()) flash(msg, "PayPal could not load. Please refresh the page."); });
   }
 
   // ---------- Session ----------

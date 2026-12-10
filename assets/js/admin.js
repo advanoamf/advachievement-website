@@ -97,6 +97,8 @@
               <dt>Estimate</dt><dd>${money(q, q.estimate_total)} (${money(q, q.estimate_unit)} per pin)</dd>
               <dt>Address</dt><dd>${esc(q.address)}${q.address2 ? `, ${esc(q.address2)}` : ""}<br>${esc(q.city)}${q.state ? `, ${esc(q.state)}` : ""} ${esc(q.postal_code)}<br><b>${esc(q.country)}</b></dd>
               ${q.notes ? `<dt>Notes</dt><dd class="pre">${esc(q.notes)}</dd>` : ""}
+              ${q.paid_at ? `<dt>Payment</dt><dd><b>${money(q, q.paid_amount ?? q.quote_total)}</b> ${q.payment_method === "paypal" ? "by PayPal" : "marked paid by you"} on ${day(q.paid_at)}${q.paypal_capture_id ? `<small>PayPal transaction ${esc(q.paypal_capture_id)}</small>` : ""}</dd>`
+                : q.status === "approved" ? `<dt>Payment</dt><dd>Waiting for the customer to pay${q.paypal_order_id ? " (PayPal checkout started)" : ""}</dd>` : ""}
             </dl>
           </div>
           <div class="card panel">
@@ -121,7 +123,7 @@
             ${mockUrl ? `<a class="mockup small" href="${esc(mockUrl)}" target="_blank" rel="noopener"><img src="${esc(mockUrl)}" alt="Current mockup"></a>` : ""}
             <input name="mockup" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf">
           </label>
-          <label>Payment link (PayPal)<input name="payment_url" type="url" placeholder="https://www.paypal.com/…" value="${esc(q.payment_url || "")}"></label>
+          <label>Manual payment link (optional: customers pay on their quote page by PayPal or card)<input name="payment_url" type="url" placeholder="https://www.paypal.com/…" value="${esc(q.payment_url || "")}"></label>
           <div class="grid2">
             <label>Carrier<input name="carrier" value="${esc(q.carrier || "")}" placeholder="DHL, FedEx…"></label>
             <label>Tracking number<input name="tracking_number" value="${esc(q.tracking_number || "")}"></label>

@@ -395,3 +395,6 @@ input[type="number"] {
 .quick { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 
 [hidden] { display: none !important; }
+.paypal-box { margin: 14px 0 6px; max-width: 420px; min-height: 50px; }
+.paypal-box.busy { opacity: .5; pointer-events: none; }
+.facts dd small { display: block; color: var(--muted); }
