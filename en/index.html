@@ -37,7 +37,8 @@
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
       <a href="/" lang="he" hreflang="he">עברית</a>
-      <a href="#quote" class="btn btn-sm">Get a quote</a>
+      <a href="/en/account/">My account</a>
+      <a href="/en/account/#new" class="btn btn-sm" data-to-quote>Get a quote</a>
     </nav>
   </div>
 </header>
@@ -110,8 +111,8 @@
       </div>
       <ol class="steps five">
         <li><span>1</span><h3>Get an instant estimate</h3><p>Choose your quantity and see the price right away, with delivery and import duties included.</p></li>
-        <li><span>2</span><h3>Request your quote</h3><p>Upload your artwork, or describe your idea and we'll design it for free. No payment, no commitment.</p></li>
-        <li><span>3</span><h3>Quote and mockup</h3><p>Within 1 business day we email your official quote and a design mockup, and revise it until it's right.</p></li>
+        <li><span>2</span><h3>Request your quote</h3><p>Sign in with your email, then upload your artwork or describe your idea for a free design. No payment, no commitment.</p></li>
+        <li><span>3</span><h3>Quote and mockup</h3><p>Within 1 business day your official quote and a design mockup appear in your account. We revise it until it's right.</p></li>
         <li><span>4</span><h3>Approve and pay</h3><p>Approve the design and pay once, in full, by PayPal or bank transfer. Production starts after payment.</p></li>
         <li><span>5</span><h3>Delivered to your door</h3><p>Your pins fly to your address with all import taxes and duties already paid. No charges on delivery.</p></li>
       </ol>
@@ -131,7 +132,7 @@
           <li>Larger sizes, hard enamel or special finishes on request</li>
           <li>Quotes valid 30 days, subject to exchange rate and final shipping quote</li>
         </ul>
-        <a class="btn" href="#quote" data-to-quote>Request your official quote</a>
+        <a class="btn" href="/en/account/#new" data-to-quote>Request your official quote</a>
       </div>
       <div class="calc card">
         <div class="region-switch" role="group" aria-label="Delivery region">
@@ -158,143 +159,18 @@
       <div class="section-head">
         <p class="eyebrow">Free quote · no commitment</p>
         <h2>Request your official quote</h2>
-        <p class="sub">Tell us about your pin and where to send it. We'll email your quote and a design mockup within 1 business day (Sun–Thu). No payment now.</p>
+        <p class="sub">Your quotes, design mockups and order status live in your own account, so everything is in one place.</p>
       </div>
-
-      <form id="quote-form" class="quote-form card" name="quote-request" method="POST" action="/en/thanks/" enctype="multipart/form-data" data-netlify="true" netlify-honeypot="bot-field">
-        <input type="hidden" name="form-name" value="quote-request">
-        <input type="hidden" name="region" id="f-region">
-        <input type="hidden" name="estimate" id="f-estimate">
-        <input type="hidden" name="source" id="f-source">
-        <p class="hp" aria-hidden="true"><label>Leave this empty <input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
-
-        <fieldset>
-          <legend>Your pin</legend>
-          <div class="grid2">
-            <label>Quantity <span class="req">*</span>
-              <input id="f-qty" name="quantity" type="number" min="20" step="1" value="50" inputmode="numeric" required>
-            </label>
-            <label>Size
-              <select name="size">
-                <option>Up to 1.25 in (standard)</option>
-                <option>Larger (quoted on request)</option>
-              </select>
-            </label>
-            <label>Enamel
-              <select name="enamel">
-                <option>Soft enamel (standard)</option>
-                <option>Hard enamel (quoted on request)</option>
-              </select>
-            </label>
-            <label>Metal finish
-              <select name="finish">
-                <option>Gold</option>
-                <option>Silver</option>
-                <option>Black nickel</option>
-                <option>Not sure, please advise</option>
-              </select>
-            </label>
-            <label>Back
-              <select name="back">
-                <option>Butterfly clutch (standard)</option>
-                <option>Other (quoted on request)</option>
-              </select>
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>Design</legend>
-          <div class="choice">
-            <label><input type="radio" name="design" value="I'll upload my artwork" checked> I have artwork to upload</label>
-            <label><input type="radio" name="design" value="Design it for me (free)"> Design it for me, free</label>
-          </div>
-          <div id="upload-box">
-            <label>Artwork file <span class="req">*</span>
-              <input id="f-artwork" name="artwork" type="file" accept=".ai,.pdf,.svg,.eps,.png,.jpg,.jpeg">
-            </label>
-            <p class="hint">AI, PDF, SVG, EPS, PNG or JPG, up to 8 MB. A sketch or photo is fine too.</p>
-          </div>
-          <label><span id="describe-label">Describe your pin</span>
-            <textarea id="f-describe" name="description" rows="3"></textarea>
-          </label>
-        </fieldset>
-
-        <fieldset>
-          <legend>Delivery address</legend>
-          <div class="grid2">
-            <label class="full">Street address <span class="req">*</span>
-              <input name="address" autocomplete="address-line1" required>
-            </label>
-            <label class="full">Apartment, suite, etc.
-              <input name="address2" autocomplete="address-line2">
-            </label>
-            <label>City <span class="req">*</span>
-              <input name="city" autocomplete="address-level2" required>
-            </label>
-            <label>State / region
-              <input name="state" autocomplete="address-level1">
-            </label>
-            <label>ZIP / postal code <span class="req">*</span>
-              <input name="postal_code" autocomplete="postal-code" required>
-            </label>
-            <label>Country <span class="req">*</span>
-              <select id="f-country" name="country" autocomplete="country-name" required>
-                <option value="">Choose…</option>
-                <optgroup label="United States" data-region="us">
-                  <option>United States</option>
-                </optgroup>
-                <optgroup label="Europe" data-region="eu">
-                  <option>Austria</option><option>Belgium</option><option>Bulgaria</option><option>Croatia</option>
-                  <option>Cyprus</option><option>Czechia</option><option>Denmark</option><option>Estonia</option>
-                  <option>Finland</option><option>France</option><option>Germany</option><option>Greece</option>
-                  <option>Hungary</option><option>Ireland</option><option>Italy</option><option>Latvia</option>
-                  <option>Lithuania</option><option>Luxembourg</option><option>Malta</option><option>Netherlands</option>
-                  <option>Poland</option><option>Portugal</option><option>Romania</option><option>Slovakia</option>
-                  <option>Slovenia</option><option>Spain</option><option>Sweden</option><option>United Kingdom</option>
-                </optgroup>
-                <optgroup label="Elsewhere" data-region="other">
-                  <option>Other country (shipping quoted separately)</option>
-                </optgroup>
-              </select>
-            </label>
-          </div>
-        </fieldset>
-
-        <fieldset>
-          <legend>About you</legend>
-          <div class="grid2">
-            <label>Full name <span class="req">*</span>
-              <input name="name" autocomplete="name" required>
-            </label>
-            <label>Email <span class="req">*</span>
-              <input name="email" type="email" autocomplete="email" required>
-            </label>
-            <label>Group or organization
-              <input name="organization" autocomplete="organization">
-            </label>
-            <label>Phone / WhatsApp
-              <input name="phone" type="tel" autocomplete="tel">
-            </label>
-            <label>Needed by
-              <input id="f-due" name="needed_by" type="date">
-            </label>
-          </div>
-          <label>Notes
-            <textarea name="notes" rows="3"></textarea>
-          </label>
-        </fieldset>
-
-        <div class="quote-foot">
-          <div class="est-box">
-            <span class="est-tag">Estimate only</span>
-            <output id="quote-summary" aria-live="polite"></output>
-            <p>Your official quote arrives within about 1 business day (Sun–Thu, Israel time). No payment and no commitment at this stage.</p>
-          </div>
-          <label class="consent"><input type="checkbox" name="privacy_consent" value="yes" required> I agree to the <a href="/en/privacy/" target="_blank">privacy policy</a>, and to be contacted about this quote.</label>
-          <button class="btn btn-block" type="submit">Send my quote request</button>
-        </div>
-      </form>
+      <ol class="steps three">
+        <li><span>1</span><h3>Sign in with your email</h3><p>No password. We email you a sign-in link and a one-time code.</p></li>
+        <li><span>2</span><h3>Tell us about your pin</h3><p>Quantity, artwork (or a free design), and where to send it. About two minutes.</p></li>
+        <li><span>3</span><h3>Follow it in your account</h3><p>See your quote and mockup within 1 business day, approve it, and track your order to your door.</p></li>
+      </ol>
+      <p class="center cta-row">
+        <a class="btn" href="/en/account/#new" data-to-quote>Start my quote request</a>
+        <a class="btn btn-ghost" href="/en/account/">Sign in to my account</a>
+      </p>
+      <p class="sub center small">Prefer to talk first? <a href="https://wa.me/972504235050?text=Hi%21%20I%20found%20you%20on%20your%20English%20website%20and%20I%27d%20like%20a%20quote%20for%20custom%20pins." target="_blank" rel="noopener">Message us on WhatsApp</a>.</p>
     </div>
   </section>
 
@@ -309,9 +185,10 @@
         <details><summary>Do you ship to my country?</summary><p>Our prices include delivery and all import duties to Europe and the United States. For other countries, send a quote request and we'll price the shipping for you.</p></details>
         <details><summary>Will I have to pay customs or import duties?</summary><p>No. For Europe and the US we ship delivered duty paid (DDP): all import taxes and duties are included in your price, and there's nothing to pay on delivery.</p></details>
         <details><summary>Is the instant estimate my final price?</summary><p>It's an estimate based on our price table. Your official quote follows within 1 business day, after we confirm the shipping cost to your address. Quotes are valid for 30 days and depend on the exchange rate.</p></details>
-        <details><summary>How long does it take?</summary><p>Production takes about a month from payment, then a few days by air to your address. Need it by a date? Add it to your request and we'll tell you if it's possible.</p></details>
+        <details><summary>How long does it take?</summary><p>About a month from payment, including production and air delivery to your address.</p></details>
         <details><summary>How do I pay?</summary><p>Once you approve the quote and design, you pay once, in full, by PayPal in euros or US dollars. Bank transfer is available for larger orders. Production starts after payment.</p></details>
         <details><summary>What's included in the price?</summary><p>Soft enamel pins up to 1.25 inch with up to 6 colors and a butterfly clutch, your design and one mold, air delivery to one address, and all import taxes and duties. Larger sizes, hard enamel and special finishes are quoted on request.</p></details>
+        <details><summary>Do I need an account?</summary><p>Yes, to request an official quote. It only takes your email (no password), and it keeps your quotes, design mockups, payment and tracking in one place.</p></details>
         <details><summary>I don't have a design. Can you make one?</summary><p>Yes, for free. Describe your symbol, name and colors in the quote form, and we'll send you a mockup with your quote.</p></details>
         <details><summary>What is the minimum order?</summary><p>20 pins.</p></details>
         <details><summary>Can the pin have both Hebrew and English?</summary><p>Yes. Many of our pins use Hebrew lettering, and we're happy to combine it with English.</p></details>
