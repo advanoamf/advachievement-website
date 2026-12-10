@@ -28,7 +28,7 @@
   const money = (q, n) => (n == null || n === "" ? "–" : (q.currency === "EUR" ? "€" : "$") + Number(n).toLocaleString(q.currency === "EUR" ? "en-IE" : "en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
   const day = (d) => (d ? new Date(d.length === 10 ? d + "T00:00:00" : d).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
 
-  // Sign-in box: email → link + 6-digit code
+  // Sign-in box: email → link + one-time code (6–10 digits, per project setting)
   function renderSignIn(el, { title, intro, redirect }) {
     el.innerHTML = `
       <div class="auth card">
@@ -39,8 +39,8 @@
           <button class="btn btn-block" type="submit">Email me a sign-in link</button>
         </form>
         <form class="auth-code" hidden>
-          <p class="sent">We've sent a sign-in link to <b class="to"></b>. Open it on this device, or enter the 6-digit code from the email.</p>
-          <label>6-digit code <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label>
+          <p class="sent">We've sent a sign-in link to <b class="to"></b>. Open it on this device, or enter the code from the email.</p>
+          <label>Code from the email <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label>
           <button class="btn btn-block" type="submit">Sign in</button>
           <button class="linkish again" type="button">Use a different email</button>
         </form>
