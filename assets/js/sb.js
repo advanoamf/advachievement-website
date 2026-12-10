@@ -40,6 +40,7 @@
         </form>
         <form class="auth-code" hidden>
           <p class="sent">We've sent a sign-in link to <b class="to"></b>. Open it on this device, or enter the code from the email.</p>
+          <p class="spam-hint">Can't find it? It takes up to a minute. Check your <b>Spam</b> or <b>Promotions</b> folder, and mark it "Not spam" so our quote emails reach your inbox.</p>
           <label>Code from the email <input name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></label>
           <button class="btn btn-block" type="submit">Sign in</button>
           <button class="linkish again" type="button">Use a different email</button>
