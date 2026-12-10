@@ -38,14 +38,14 @@
     const rows = $("[data-rows]");
     rows.innerHTML = `<tr><td colspan="8" class="muted">Loading…</td></tr>`;
     const { data, error } = await client.from("quotes")
-      .select("id, ref, created_at, name, organization, quantity, country, currency, estimate_total, quote_total, status")
+      .select("id, ref, created_at, name, organization, product, quantity, country, currency, estimate_total, quote_total, status")
       .in("status", f[2]).order("created_at", { ascending: false }).limit(500);
     if (error) { rows.innerHTML = `<tr><td colspan="8">${esc(error.message)}</td></tr>`; return; }
     rows.innerHTML = data.length ? data.map((q) => `
       <tr data-id="${q.id}" tabindex="0">
         <td><b>#${esc(q.ref)}</b></td><td>${day(q.created_at)}</td>
         <td>${esc(q.name)}${q.organization ? `<small>${esc(q.organization)}</small>` : ""}</td>
-        <td>${esc(q.quantity)}</td><td>${esc(q.country)}</td>
+        <td>${esc(q.quantity)}${q.product === "patch" ? " <small>patches</small>" : ""}</td><td>${esc(q.country)}</td>
         <td>${money(q, q.estimate_total)}</td><td>${money(q, q.quote_total)}</td><td>${chip(q.status)}</td>
       </tr>`).join("") : `<tr><td colspan="8" class="muted">Nothing here.</td></tr>`;
     $$("tr[data-id]", rows).forEach((tr) => {
@@ -57,7 +57,7 @@
   // ---------- One request ----------
   const plus30 = () => { const d = new Date(); d.setDate(d.getDate() + 30); return d.toISOString().slice(0, 10); };
   const tablePrice = (q) => {
-    const r = R[q.region]; if (!r) return null;
+    const r = R[q.region]; if (!r || q.product === "patch") return null;
     return r.rows.find((x) => q.quantity >= x.from && (x.to === null || q.quantity <= x.to))?.price ?? null;
   };
   async function signed(bucket, path) {
@@ -90,11 +90,12 @@
           <div class="card panel">
             <h2>Request</h2>
             <dl class="facts">
+              <dt>Product</dt><dd><b>${q.product === "patch" ? "Uniform patches" : "Enamel pins"}</b></dd>
               <dt>Quantity</dt><dd><b>${esc(q.quantity)}</b> · region ${esc(q.region.toUpperCase())} · ${esc(q.currency)}</dd>
-              <dt>Pin</dt><dd>${esc([q.size, q.enamel, q.finish, q.back].filter(Boolean).join(" · "))}</dd>
+              <dt>${q.product === "patch" ? "Patch" : "Pin"}</dt><dd>${esc([q.size, q.enamel, q.finish, q.back].filter(Boolean).join(" · "))}</dd>
               <dt>Design</dt><dd>${q.design_mode === "upload" ? (artUrl ? `<a href="${esc(artUrl)}" target="_blank" rel="noopener">Download artwork</a>` : "Upload missing") : "Design it for me"}</dd>
               ${q.description ? `<dt>Description</dt><dd class="pre">${esc(q.description)}</dd>` : ""}
-              <dt>Estimate</dt><dd>${money(q, q.estimate_total)} (${money(q, q.estimate_unit)} per pin)</dd>
+              <dt>Estimate</dt><dd>${q.estimate_total != null ? money(q, q.estimate_total) : "None (no price table)"} ${q.estimate_unit != null ? `(${money(q, q.estimate_unit)} each)` : ""}</dd>
               <dt>Address</dt><dd>${esc(q.address)}${q.address2 ? `, ${esc(q.address2)}` : ""}<br>${esc(q.city)}${q.state ? `, ${esc(q.state)}` : ""} ${esc(q.postal_code)}<br><b>${esc(q.country)}</b></dd>
               ${q.notes ? `<dt>Notes</dt><dd class="pre">${esc(q.notes)}</dd>` : ""}
               ${q.paid_at ? `<dt>Payment</dt><dd><b>${money(q, q.paid_amount ?? q.quote_total)}</b> ${q.payment_method === "paypal" ? "by PayPal" : "marked paid by you"} on ${day(q.paid_at)}${q.paypal_capture_id ? `<small>PayPal transaction ${esc(q.paypal_capture_id)}</small>` : ""}</dd>`
@@ -113,12 +114,12 @@
         <form class="card panel admin-form" data-form>
           <h2>Quote and status</h2>
           <div class="grid2">
-            <label>Price per pin (${esc(q.currency)})<input name="quote_unit" type="number" step="0.01" min="0" value="${unit ?? ""}"></label>
+            <label>Price per ${q.product === "patch" ? "patch" : "pin"} (${esc(q.currency)})<input name="quote_unit" type="number" step="0.01" min="0" value="${unit ?? ""}"></label>
             <label>Total (${esc(q.currency)})<input name="quote_total" type="number" step="0.01" min="0" value="${q.quote_total ?? (unit != null ? (unit * q.quantity).toFixed(2) : "")}"></label>
             <label>Valid until<input name="quote_valid_until" type="date" value="${q.quote_valid_until || plus30()}"></label>
             <label>Status<select name="status">${options}</select></label>
           </div>
-          <p class="hint">Price per pin is pre-filled from the price table. The total updates when you change it.</p>
+          <p class="hint">${q.product === "patch" ? "Patches have no price table: enter the price per patch." : "Price per pin is pre-filled from the price table."} The total updates when you change it.</p>
           <label>Mockup image or PDF
             ${mockUrl ? `<a class="mockup small" href="${esc(mockUrl)}" target="_blank" rel="noopener"><img src="${esc(mockUrl)}" alt="Current mockup"></a>` : ""}
             <input name="mockup" type="file" accept=".png,.jpg,.jpeg,.webp,.pdf">
