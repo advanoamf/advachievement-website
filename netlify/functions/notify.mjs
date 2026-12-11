@@ -105,16 +105,36 @@ async function send(mail, env) {
   return r.json();
 }
 
+// Forward the same event to the Lapel app server (owner's phone app: notifications and the international tab).
+// Optional: skipped when LAPEL_WEBHOOK_URL or LAPEL_WEBHOOK_SECRET is not set. Never throws, so emails are unaffected.
+export async function forwardToApp(rawBody, env) {
+  if (!env.LAPEL_WEBHOOK_URL || !env.LAPEL_WEBHOOK_SECRET) return { skipped: true };
+  try {
+    const r = await fetch(env.LAPEL_WEBHOOK_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-lapel-secret": env.LAPEL_WEBHOOK_SECRET },
+      body: rawBody,
+      signal: AbortSignal.timeout(5000)
+    });
+    if (!r.ok) console.error(`Lapel app webhook ${r.status}: ${(await r.text()).slice(0, 200)}`);
+    return { ok: r.ok, status: r.status };
+  } catch (err) {
+    console.error("Lapel app webhook failed:", err.message);
+    return { ok: false };
+  }
+}
+
 export default async (req) => {
   const env = process.env;
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
   if (!env.NOTIFY_SECRET || req.headers.get("x-notify-secret") !== env.NOTIFY_SECRET) return new Response("Forbidden", { status: 403 });
+  const raw = await req.text();
   let payload;
-  try { payload = await req.json(); } catch { return new Response("Bad JSON", { status: 400 }); }
+  try { payload = JSON.parse(raw); } catch { return new Response("Bad JSON", { status: 400 }); }
   if (!payload?.event || !payload?.quote) return new Response("Missing event", { status: 400 });
   const mails = buildEmails(payload, env);
-  const results = await Promise.allSettled(mails.map((m) => send(m, env)));
+  const [results, app] = await Promise.all([Promise.allSettled(mails.map((m) => send(m, env))), forwardToApp(raw, env)]);
   const failed = results.filter((r) => r.status === "rejected").map((r) => String(r.reason));
   if (failed.length) console.error("notify failures", failed);
-  return Response.json({ sent: mails.length - failed.length, failed: failed.length });
+  return Response.json({ sent: mails.length - failed.length, failed: failed.length, app: app.skipped ? "skipped" : app.ok ? "ok" : "failed" });
 };
