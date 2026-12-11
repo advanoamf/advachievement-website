@@ -34,7 +34,7 @@
     show("home");
     const list = $("[data-list]");
     list.innerHTML = `<p class="muted">Loading…</p>`;
-    const { data, error } = await client.from("quotes").select("id, ref, created_at, status, quantity, currency, estimate_total, quote_total, country").order("created_at", { ascending: false });
+    const { data, error } = await client.from("quotes").select("id, ref, created_at, status, product, quantity, currency, estimate_total, quote_total, country").order("created_at", { ascending: false });
     if (error) { list.innerHTML = `<p class="form-msg">${esc(error.message)}</p>`; return; }
     if (!data.length) {
       list.innerHTML = `<div class="card empty"><p>You don't have any quotes yet.</p><p class="muted">Request one in about two minutes: tell us the quantity, upload your artwork or describe your idea, and where to send the pins.</p></div>`;
@@ -42,10 +42,12 @@
     }
     list.innerHTML = data.map((q) => `
       <a class="quote-row card" href="#q=${q.id}">
-        <span class="qr-main"><b>#${esc(q.ref)}</b> · ${esc(q.quantity)} pins to ${esc(q.country)}<small>${day(q.created_at)}</small></span>
+        <span class="qr-main"><b>#${esc(q.ref)}</b> · ${esc(q.quantity)} ${things(q)} to ${esc(q.country)}<small>${day(q.created_at)}</small></span>
         <span class="qr-side">${chip(q.status)}<small>${q.quote_total != null ? money(q, q.quote_total) : "Estimate " + money(q, q.estimate_total)}</small></span>
       </a>`).join("");
   }
+
+  const things = (q) => (q.product === "patch" ? "patches" : "pins"), thing = (q) => (q.product === "patch" ? "patch" : "pin");
 
   // ---------- New request ----------
   const form = $("#quote-form");
@@ -53,8 +55,13 @@
   const regionOf = () => { const o = fCountry.selectedOptions[0]; return o && o.value ? o.closest("optgroup").dataset.region : null; };
   const rowFor = (r, q) => r.rows.find((x) => q >= x.from && (x.to === null || q <= x.to));
   const fmt = (r, n) => r.currency + n.toLocaleString(r.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const isPatch = () => form.product.value === "patch";
   function estimate() {
     const q = parseInt(fQty.value, 10), reg = regionOf();
+    if (isPatch()) {
+      if (!q || q < 20) return { html: "Minimum 20 patches" };
+      return { html: "Patches are priced by size and type. Your quote arrives within about 1 business day.", currency: reg === "eu" ? "EUR" : "USD" };
+    }
     if (!q || q < 20) return { html: "Minimum 20 pins" };
     if (!reg) return { html: "Choose your country to see the estimate." };
     if (reg === "other") return { html: "Shipping to this country is quoted separately. Send your request and we'll price it.", currency: "USD" };
@@ -70,9 +77,14 @@
     const upload = form.design.value === "upload";
     $("#upload-box").hidden = !upload;
     file.required = upload; desc.required = !upload;
-    $("#describe-label").textContent = upload ? "Anything we should know about the artwork? (optional)" : "Describe your pin: symbol, name, colors, text";
+    $("#describe-label").textContent = upload ? "Anything we should know about the artwork? (optional)" : `Describe your ${isPatch() ? "patch" : "pin"}: symbol, name, colors, text`;
   };
   $$('input[name="design"]', form).forEach((r) => r.addEventListener("change", syncDesign));
+  const syncProduct = () => {
+    $("#patch-opts").hidden = !isPatch(); $("#pin-opts").hidden = isPatch();
+    syncDesign(); syncSummary();
+  };
+  $$('input[name="product"]', form).forEach((r) => r.addEventListener("change", syncProduct));
   file.addEventListener("change", () => {
     const f = file.files[0];
     file.setCustomValidity(f && f.size > MAX_MB * 1024 * 1024 ? `Please choose a file under ${MAX_MB} MB.` : "");
@@ -84,7 +96,8 @@
     // Carry the quantity and region chosen in the public calculator
     const p = new URLSearchParams(location.hash.split("?")[1] || "");
     if (+p.get("qty") >= 20) fQty.value = +p.get("qty");
-    syncDesign(); syncSummary();
+    if (p.get("product") === "patch") form.product.value = "patch";
+    syncProduct();
     window.scrollTo(0, 0);
   }
 
@@ -105,7 +118,10 @@
       const v = (n) => (form[n].value || "").trim() || null;
       const row = {
         region: reg, currency: est.currency || (reg === "eu" ? "EUR" : "USD"), quantity: parseInt(fQty.value, 10),
-        size: v("size"), enamel: v("enamel"), finish: v("finish"), back: v("back"),
+        product: isPatch() ? "patch" : "pin",
+        ...(isPatch()
+          ? { size: v("patch_size"), enamel: null, finish: v("patch_type"), back: v("patch_back") }
+          : { size: v("size"), enamel: v("enamel"), finish: v("finish"), back: v("back") }),
         design_mode: form.design.value, description: v("description"), artwork_path,
         estimate_unit: est.unit ?? null, estimate_total: est.total ?? null,
         name: v("name"), email: user.email, organization: v("organization"), phone: v("phone"),
@@ -114,7 +130,7 @@
       };
       const { data, error } = await client.from("quotes").insert(row).select("id").single();
       if (error) throw error;
-      form.reset(); syncDesign();
+      form.reset(); syncProduct();
       location.hash = `#q=${data.id}&sent=1`;
     } catch (err) {
       flash(msg, err.message || String(err));
@@ -148,10 +164,10 @@
     const expiredSoon = q.status === "quoted" && q.quote_valid_until && new Date(q.quote_valid_until + "T23:59:59") < new Date();
 
     box.innerHTML = `
-      ${extra === "paid=1" ? `<div class="notice ok">Payment received, thank you! We've emailed you a confirmation, and your pins are going into production.</div>` : ""}
+      ${extra === "paid=1" ? `<div class="notice ok">Payment received, thank you! We've emailed you a confirmation, and your ${things(q)} are going into production.</div>` : ""}
       ${extra === "sent=1" ? `<div class="notice ok">Your request was sent. We've emailed you a confirmation, and we'll send your quote within about 1 business day.</div>` : ""}
       <div class="detail-head">
-        <div><p class="eyebrow">Quote #${esc(q.ref)}</p><h1>${esc(q.quantity)} pins to ${esc(q.city)}, ${esc(q.country)}</h1><p class="muted">Requested ${day(q.created_at)}</p></div>
+        <div><p class="eyebrow">Quote #${esc(q.ref)}</p><h1>${esc(q.quantity)} ${things(q)} to ${esc(q.city)}, ${esc(q.country)}</h1><p class="muted">Requested ${day(q.created_at)}</p></div>
         <div>${chip(q.status)}</div>
       </div>
       <p class="status-text">${esc(STATUS[q.status]?.text || "")}</p>
@@ -163,7 +179,7 @@
         <div class="quote-grid">
           <div>
             <p class="big-price">${money(q, q.quote_total)}</p>
-            <p class="muted">${money(q, q.quote_unit)} per pin · ${esc(q.quantity)} pins · ${esc(q.currency)}</p>
+            <p class="muted">${money(q, q.quote_unit)} per ${thing(q)} · ${esc(q.quantity)} ${things(q)} · ${esc(q.currency)}</p>
             <p>Includes your design and one mold, air delivery to your address, and all import taxes and duties. Nothing to pay on delivery.</p>
             ${q.quote_valid_until ? `<p class="muted">Valid until ${day(q.quote_valid_until)}.</p>` : ""}
           </div>
@@ -173,7 +189,7 @@
         <div class="actions">
           <div class="step-confirm" data-step="approve">
             <button class="btn" type="button" data-ask>Approve quote and design</button>
-            <div class="confirm" hidden><p>Approve ${money(q, q.quote_total)} for ${esc(q.quantity)} pins, with this design? Next, you'll pay once, in full, and production starts.</p>
+            <div class="confirm" hidden><p>Approve ${money(q, q.quote_total)} for ${esc(q.quantity)} ${things(q)}, with this design? Next, you'll pay once, in full, and production starts.</p>
               <button class="btn" type="button" data-do="approve">Yes, approve</button> <button class="btn btn-ghost" type="button" data-cancel>Not yet</button></div>
           </div>
           <button class="btn btn-ghost" type="button" data-open="changes">Ask for changes</button>
@@ -213,10 +229,10 @@
       <div class="card panel">
         <h2>Your request</h2>
         <dl class="facts">
-          <dt>Pin</dt><dd>${esc([q.size, q.enamel, q.finish, q.back].filter(Boolean).join(" · "))}</dd>
+          <dt>${q.product === "patch" ? "Patch" : "Pin"}</dt><dd>${esc([q.size, q.enamel, q.finish, q.back].filter(Boolean).join(" · "))}</dd>
           <dt>Design</dt><dd>${q.design_mode === "upload" ? (artUrl ? `<a href="${esc(artUrl)}" target="_blank" rel="noopener">Your artwork file</a>` : "Artwork uploaded") : "Design it for me (free)"}</dd>
           ${q.description ? `<dt>Description</dt><dd class="pre">${esc(q.description)}</dd>` : ""}
-          <dt>Estimate</dt><dd>${money(q, q.estimate_total)}</dd>
+          <dt>Estimate</dt><dd>${q.estimate_total != null ? money(q, q.estimate_total) : "In your official quote"}</dd>
           <dt>Deliver to</dt><dd>${esc(q.name)}${q.organization ? `, ${esc(q.organization)}` : ""}<br>${esc(q.address)}${q.address2 ? `, ${esc(q.address2)}` : ""}<br>${esc(q.city)}${q.state ? `, ${esc(q.state)}` : ""} ${esc(q.postal_code)}<br>${esc(q.country)}</dd>
           ${q.notes ? `<dt>Notes</dt><dd class="pre">${esc(q.notes)}</dd>` : ""}
         </dl>

@@ -51,11 +51,35 @@
 
     <form id="quote-form" class="quote-form card" novalidate>
       <fieldset>
-        <legend>Your pin</legend>
-        <div class="grid2">
-          <label>Quantity <span class="req">*</span>
-            <input id="f-qty" name="quantity" type="number" min="20" step="1" value="50" inputmode="numeric" required>
+        <legend>What would you like?</legend>
+        <div class="choice">
+          <label><input type="radio" name="product" value="pin" checked> Enamel pins</label>
+          <label><input type="radio" name="product" value="patch"> Uniform patches (iron-on or Velcro)</label>
+        </div>
+        <label>Quantity <span class="req">*</span>
+          <input id="f-qty" name="quantity" type="number" min="20" step="1" value="50" inputmode="numeric" required>
+        </label>
+        <div class="grid2" id="patch-opts" hidden>
+          <label>Backing
+            <select name="patch_back">
+              <option>Iron-on</option>
+              <option>Velcro (hook and loop)</option>
+              <option>Sew-on</option>
+              <option>Not sure, please advise</option>
+            </select>
           </label>
+          <label>Type
+            <select name="patch_type">
+              <option>Woven (fine detail)</option>
+              <option>Embroidered</option>
+              <option>Not sure, please advise</option>
+            </select>
+          </label>
+          <label>Approximate size
+            <input name="patch_size" maxlength="100" placeholder="For example: 8 cm round, or 3 × 2 in">
+          </label>
+        </div>
+        <div class="grid2" id="pin-opts">
           <label>Size
             <select name="size">
               <option>Up to 1.25 in (standard)</option>

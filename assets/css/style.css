@@ -398,3 +398,7 @@ input[type="number"] {
 .paypal-box { margin: 14px 0 6px; max-width: 420px; min-height: 50px; }
 .paypal-box.busy { opacity: .5; pointer-events: none; }
 .facts dd small { display: block; color: var(--muted); }
+.patch-pics { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.patch-pics figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; text-align: center; }
+.patch-pics img { width: 100%; aspect-ratio: 3/4; object-fit: contain; }
+.patch-pics figcaption { font-size: .85rem; color: var(--muted); margin-top: 6px; }

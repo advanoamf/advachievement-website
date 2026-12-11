@@ -4,6 +4,7 @@
 // Without RESEND_API_KEY it only logs the emails (local development).
 
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const things = (q) => (q.product === "patch" ? "patches" : "pins"), thing = (q) => (q.product === "patch" ? "patch" : "pin");
 const money = (q, n) => (n == null ? "" : `${q.currency === "EUR" ? "€" : "$"}${Number(n).toFixed(2)}`);
 const date = (d) => (d ? new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }) : "");
 
@@ -23,8 +24,8 @@ function layout(site, title, body, cta) {
 
 const p = (t) => `<p style="margin:0 0 10px;line-height:1.5">${t}</p>`;
 const quoteBox = (q) => `<table style="border-collapse:collapse;margin:6px 0 12px;font-size:15px">
-  <tr><td style="padding:4px 14px 4px 0;color:#5b6075">Quantity</td><td><b>${esc(q.quantity)} pins</b></td></tr>
-  ${q.quote_total != null ? `<tr><td style="padding:4px 14px 4px 0;color:#5b6075">Total</td><td><b>${money(q, q.quote_total)}</b> (${money(q, q.quote_unit)} per pin)</td></tr>` : ""}
+  <tr><td style="padding:4px 14px 4px 0;color:#5b6075">Quantity</td><td><b>${esc(q.quantity)} ${things(q)}</b></td></tr>
+  ${q.quote_total != null ? `<tr><td style="padding:4px 14px 4px 0;color:#5b6075">Total</td><td><b>${money(q, q.quote_total)}</b> (${money(q, q.quote_unit)} per ${thing(q)})</td></tr>` : ""}
   ${q.quote_valid_until ? `<tr><td style="padding:4px 14px 4px 0;color:#5b6075">Valid until</td><td>${date(q.quote_valid_until)}</td></tr>` : ""}
   <tr><td style="padding:4px 14px 4px 0;color:#5b6075">Delivery</td><td>${esc(q.city)}, ${esc(q.country)}, all duties paid</td></tr></table>`;
 const said = (m) => (m ? `<blockquote style="margin:10px 0;padding:10px 14px;background:#f7f1e6;border-radius:10px;white-space:pre-wrap">${esc(m)}</blockquote>` : "");
@@ -44,12 +45,12 @@ export function buildEmails({ event, quote: q }, env) {
     out.push(toCustomer(`New message about your quote ${ref}`, "We sent you a message", said(event.message), { url: account, label: "View your quote" }));
   } else if (s === "requested") {
     out.push(toCustomer(`We've got your quote request ${ref}`, `Thanks, ${q.name.split(" ")[0]}!`,
-      p(`We've received your request for <b>${esc(q.quantity)} pins</b>. We'll email your official quote and a design mockup within about 1 business day.`) +
+      p(`We've received your request for <b>${esc(q.quantity)} ${things(q)}</b>. We'll email your official quote and a design mockup within about 1 business day.`) +
       p("There's nothing to pay at this stage."), { url: account, label: "Track your request" }));
-    out.push(toAdmin(`New quote request ${ref}: ${q.quantity} pins to ${q.country}`, `New quote request ${ref}`,
+    out.push(toAdmin(`New quote request ${ref}: ${q.quantity} ${things(q)} to ${q.country}`, `New quote request ${ref}`,
       p(`<b>${esc(q.name)}</b>${q.organization ? ` (${esc(q.organization)})` : ""}, ${esc(q.email)}${q.phone ? `, ${esc(q.phone)}` : ""}`) +
-      p(`${esc(q.quantity)} pins · ${esc(q.size)} · ${esc(q.enamel)} · ${esc(q.finish)} · ${esc(q.back)}`) +
-      p(`Design: ${q.design_mode === "upload" ? "artwork uploaded" : "design it for me"}. Estimate: ${money(q, q.estimate_total)}.`) +
+      p(`${esc(q.quantity)} ${things(q)} · ${esc(q.size)} · ${q.enamel ? esc(q.enamel) + " · " : ""}${esc(q.finish)} · ${esc(q.back)}`) +
+      p(`Design: ${q.design_mode === "upload" ? "artwork uploaded" : "design it for me"}. Estimate: ${q.estimate_total != null ? money(q, q.estimate_total) : "none, price it yourself"}.`) +
       p(`Deliver to ${esc(q.city)}, ${esc(q.postal_code)}, ${esc(q.country)}.`) +
       said(q.description) + said(q.notes)));
   } else if (s === "quoted") {
@@ -76,18 +77,18 @@ export function buildEmails({ event, quote: q }, env) {
     const byPayPal = event.actor === "system" && q.payment_method === "paypal";
     out.push(toCustomer(`Payment received for ${ref}`, "Payment received, thank you!",
       quoteBox(q) + (byPayPal ? p(`We received <b>${money(q, q.paid_amount ?? q.quote_total)}</b> by PayPal. PayPal also emails you a receipt.`) : said(event.message)) +
-      p("Your pins are going into production. We'll update you at each step."), { url: account, label: "Track your order" }));
+      p(`Your ${things(q)} are going into production. We'll update you at each step.`), { url: account, label: "Track your order" }));
     if (byPayPal) out.push(toAdmin(`Paid: ${ref} ${money(q, q.paid_amount ?? q.quote_total)} by PayPal`, `${q.name} paid ${ref}`,
       quoteBox(q) + p(`PayPal capture: ${esc(q.paypal_capture_id || "")}`) + p("Next: start production and set the status to In production.")));
   } else if (s === "in_production") {
-    out.push(toCustomer(`Your pins are in production ${ref}`, "Your pins are being made", said(event.message) + p("Production and delivery take about a month from payment. We'll email you when they ship."), { url: account, label: "Track your order" }));
+    out.push(toCustomer(`Your ${things(q)} are in production ${ref}`, `Your ${things(q)} are being made`, said(event.message) + p("Production and delivery take about a month from payment. We'll email you when they ship."), { url: account, label: "Track your order" }));
   } else if (s === "shipped") {
-    out.push(toCustomer(`Your pins have shipped ${ref}`, "Your pins are on their way!",
+    out.push(toCustomer(`Your ${things(q)} have shipped ${ref}`, `Your ${things(q)} are on their way!`,
       p(`Carrier: <b>${esc(q.carrier || "")}</b>${q.tracking_number ? `, tracking number <b>${esc(q.tracking_number)}</b>` : ""}.`) +
       said(event.message) + p("All import taxes and duties are already paid, so there's nothing to pay on delivery."),
       q.tracking_url ? { url: q.tracking_url, label: "Track your package" } : { url: account, label: "Track your order" }));
   } else if (s === "delivered") {
-    out.push(toCustomer(`Delivered: your pins ${ref}`, "Your pins have arrived", said(event.message) + p("We hope your group loves them. A photo of the pins being worn would make our day!"), { url: account, label: "View your order" }));
+    out.push(toCustomer(`Delivered: your ${things(q)} ${ref}`, `Your ${things(q)} have arrived`, said(event.message) + p(`We hope your group loves them. A photo of the ${things(q)} being worn would make our day!`), { url: account, label: "View your order" }));
   }
   return out.filter(Boolean);
 }

@@ -81,7 +81,7 @@ async function createOrder(c, token, quoteId) {
       reference_id: q.id,
       custom_id: q.id,
       invoice_id: `NL-${q.ref}-${Date.now().toString(36)}`,
-      description: `${q.quantity} custom enamel pins, quote #${q.ref}`.slice(0, 127),
+      description: `${q.quantity} custom ${q.product === "patch" ? "patches" : "enamel pins"}, quote #${q.ref}`.slice(0, 127),
       amount: { currency_code: q.currency, value }
     }],
     payment_source: {
